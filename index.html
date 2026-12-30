@@ -1,0 +1,319 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Synthesis • Listening notebook</title><style>
+body{margin:auto;max-width:900px;padding:4vw;background:#f6f5f0;color:#172e36;font:17px/1.55 system-ui}h1,h2{line-height:1.14;letter-spacing:-.035em}h1{font-size:clamp(28px,5vw,45px)}h2{font-size:24px;margin-top:1.6em}header,nav{font:bold 14px monospace;letter-spacing:.06em}nav{margin:24px 0}a{color:#066862}section{border-top:2px solid #143b40;padding:18px 0 52px}article{background:#12343b;color:white;border-radius:14px;padding:18px}audio,img{width:100%;display:block;margin:15px 0}button{background:#b9f2db;color:#103339;font:bold 15px system-ui;padding:10px 14px;border:0;border-radius:7px;margin:4px;cursor:pointer}button:hover{background:white}table{border-collapse:collapse;width:100%;font-size:.91em}th,td{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid #bfcac6}th{background:#e2ebe6}details{padding:14px;background:white;margin-top:18px}summary{cursor:pointer;font-weight:bold}figure{margin:26px 0}figcaption{font-size:.9em;color:#39575b}@media(max-width:600px){td,th{padding:4px;font-size:13px;overflow-wrap:anywhere}body{font-size:16px}}
+pre{overflow:auto;background:white;padding:12px}body{max-width:820px;line-height:1.65}nav{display:flex;flex-wrap:wrap;gap:10px;line-height:2}section{scroll-margin-top:16px}button,textarea{font:inherit}button{font-weight:600;font-size:15px}textarea{width:100%;padding:10px;box-sizing:border-box;border:1px solid #879995;border-radius:6px}aside{background:#e0ebe7;padding:16px;border-radius:12px;margin:20px 0}aside button{background:#143b40;color:white}aside button:hover{background:#205b5b}article a{color:#b9f2db}button:focus-visible,a:focus-visible{outline:3px solid #e07727}code{font-size:14px}article{margin-bottom:14px}article small{display:block;margin:8px}h1{line-height:1.14}table{overflow-wrap:anywhere}img{background:white} </style><header>SYNTHESIS &nbsp; / &nbsp; LISTENING LABS</header><h1>Listening notebook</h1><nav><a href="#saw">01 · Saw & charge</a> &nbsp; <a href="#pair">02 · Detuning</a> &nbsp; <a href="#pulse">03 · PWM</a></nav><p><a href="#pulse">Latest experiment · Pulse width and PWM ↓</a></p><p>Start with your monitor level low. Select a take to hear it in isolation or use the player for the complete recording.</p><section id="saw"><header>LAB 01 / 48 kHz</header><h1>Saw wave to energy charge</h1><article><audio controls preload="metadata" src="Listen-01.wav"></audio><small>16-bit playback · <a download href="Oscillator-Lab-01.wav">Original 32-bit float WAV</a></small><button onclick="playTake(this,0,2)">A · Raw</button><button onclick="playTake(this,2.5,4.5)">B · PolyBLEP</button><button onclick="playTake(this,5,8)">C · Charge</button></article><aside><label for="notes-saw"><strong>Which sweep sounds smoother at the top?</strong></label><textarea rows="2" id="notes-saw" placeholder="Take, listening device and what you heard"></textarea><button onclick="copyReview(this)">Copy feedback</button> <span role="status">Send your notes to the person who shared this lab. Nothing is saved here.</span></aside><p>30 December 2026 · Offline simulation · 48 kHz mono, 32-bit float WAV
+· 8 seconds</p>
+<h2 id="listen-first">Listen first</h2>
+<p>Import Oscillator-Lab-01.wav into Logic with time stretching and
+channel processing off. <a href="#pulse">Latest experiment · Pulse width and PWM ↓</a></p><p>Start with the monitor level low. The upward
+sweeps become bright. Loop the two sweeps separately and compare their
+last half-second. The examples have equal RMS energy, which does not
+guarantee equal perceived loudness.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Time</th>
+<th>Sound</th>
+<th>What to listen for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.0–2.0 s</td>
+<td>A · Uncorrected saw</td>
+<td>As the pitch rises, can you hear extra tones heading down or a
+metallic fizz?</td>
+</tr>
+<tr class="even">
+<td>2.5–4.5 s</td>
+<td>B · PolyBLEP saw</td>
+<td>Does the sweep feel smoother near the top? Does the loss of
+brightness help or hurt?</td>
+</tr>
+<tr class="odd">
+<td>5.0–8.0 s</td>
+<td>C · Energy charge</td>
+<td>Listen for two oscillators pulling apart, a filter opening and a
+pitch collapse at 7.2 s. Would the release read clearly against
+gameplay?</td>
+</tr>
+</tbody>
+</table>
+<p>There is half a second of silence after A and B. C is an application
+example. It changes several controls together, so use A and B for the
+controlled comparison.</p>
+<figure><img src="Saw-Comparison.png" alt="The raw sweep has stronger descending traces."><figcaption>The raw sweep has stronger descending traces.</figcaption></figure><h2 id="read-the-plot">Read the plot</h2>
+<p>Open Saw-Comparison.png. Time runs left to right within each sweep.
+Frequency runs from 0 to 24 kHz. Brightness represents strength relative
+to each panel's maximum. The rising lines are the fundamental and its
+harmonics. A descending line during a rising pitch sweep is a clue that
+a harmonic crossed the upper frequency limit and folded back. The
+corrected sweep still has visible folded energy.</p>
+<p>A saw rises steadily then jumps back to its starting value. PolyBLEP
+adjusts the samples beside that jump. It reduces aliases and also
+softens the very top end. A useful next control is an additive reference
+made only of harmonics below the frequency limit.</p>
+<h2 id="recipe-for-reproducing-this-experiment">Recipe for reproducing
+this experiment</h2>
+<ul>
+<li>Both sweeps rise exponentially from 220 Hz towards 4,400 Hz over two
+seconds. Start phase is 0.31 cycles. Advance phase by frequency divided
+by 48,000 each sample. Wrap at one cycle. Double phase and subtract one
+for the raw saw.</li>
+<li>For B use a quadratic PolyBLEP correction. During the first phase
+increment after wrap, add the square of the fraction of that interval
+remaining. During the last increment before wrap, subtract the square of
+the fraction traversed. Use the current local increment.</li>
+<li>A and B use linear 15 ms edge fades. The spectrogram uses a
+1,024-sample Hann window, 64-sample hop and a 65 dB display range.</li>
+<li>C uses two corrected saws at equal gain with identical starting
+phases. Raise the second by seven cents. Across 2.2 seconds let progress
+run from zero to one. Multiply 55 Hz by 12 raised to the square of
+progress. The fundamental reaches 660 Hz. After that, drop pitch by six
+octaves per second over the remaining 0.8 seconds.</li>
+<li>Sweep two cascaded one-pole low-pass stages from 180 Hz to 5,760 Hz
+exponentially over the rise. Hold cutoff there through the release. Each
+stage follows the input by a fraction of the remaining difference each
+sample. That fraction is 1 − exp(−2π × cutoff / 48000).</li>
+<li>Raise the amplitude multiplier linearly from 0.2 to 1 during charge.
+After release multiply by exp(−7 × elapsed release seconds). Apply 15 ms
+edge fades. Scale each complete example separately to 0.09 RMS. No
+limiter, samples, chorus, reverb or hardware circuit model was
+used.</li>
+</ul>
+<h2 id="next-experiments-in-order">Next experiments, in order</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Keep fixed</th>
+<th>Change</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Charge width</td>
+<td>Pitch, envelope and cutoff</td>
+<td>One saw, then pairs at +3, +7 and +12 cents</td>
+<td>Choose separation that remains clear in mono.</td>
+</tr>
+<tr class="even">
+<td>Game interaction</td>
+<td>Chosen oscillators</td>
+<td>Fixed one-shot, held charge with capped rise, early release</td>
+<td>Decide how the sound responds to gameplay.</td>
+</tr>
+<tr class="odd">
+<td>Bass weight</td>
+<td>55 Hz note, filter and amp</td>
+<td>Sub level, then drive, one change at a time</td>
+<td>Keep the attack audible on small speakers.</td>
+</tr>
+<tr class="even">
+<td>Poly keys</td>
+<td>Same chord and gate timing</td>
+<td>Global versus independently retriggered PWM</td>
+<td>Decide which motion feels appropriate for the starter patch.</td>
+</tr>
+<tr class="odd">
+<td>Pad width</td>
+<td>Same dry PWM take</td>
+<td>Chorus bypass, then stereo chorus and mono fold-down</td>
+<td>Check width against centre loss.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="starting-patches-for-later-auditions">Starting patches for later
+auditions</h2>
+<p>These are proposed recipes. Only the energy charge above has been
+rendered.</p>
+<p><strong>Engine idle</strong> — Mono saw at 55 Hz plus square one
+octave below at −12 dB relative to the saw. Start low-pass cutoff at 200
+Hz. Try a slow 0.4 Hz modulation of ±0.2 octaves on cutoff. Test the
+loop seam dry before adding distortion.</p>
+<p><strong>Checkpoint keys</strong> — Two 8-foot saws, second +6 cents.
+Low-pass starting at 800 Hz with an envelope opening it by two octaves.
+Try a 15 ms attack, 320 ms decay, 45% sustain and 300 ms release.
+Shorten the amp release until repeated notes remain distinct.</p>
+<p><strong>Save-room pad</strong> — Pulse width 50% with ±20 percentage
+points of movement at 0.3 Hz. Mix a saw at −9 dB. Use a 650 ms amp
+attack, 85% sustain and 2.5 s release. Audition dry before chorus.
+Compare a shared LFO against different starting phases per voice.</p>
+<h2 id="listening-log">Listening log</h2>
+<p>Record the playback device, preferred take, audible difference, any
+unwanted artefact, one change to try and whether it helps in a game mix.
+Keep dry takes and save the patch settings with any future pack exports.
+A technically cleaner saw may be the default while the rougher version
+remains useful for a damaged machine effect.</p>
+</section><section id="pair"><header>LAB 02 / 48 kHz</header><h1>Stacking and detuning</h1><article><audio controls preload="metadata" src="Listen-02.wav"></audio><small>16-bit playback · <a download href="Oscillator-Lab-02.wav">Original 32-bit float WAV</a></small><button onclick="playTake(this,0,6)">A · Single</button><button onclick="playTake(this,7,13)">B · Exact pair</button><button onclick="playTake(this,14,20)">C · Detuned</button></article><aside><label for="notes-pair"><strong>Would you choose the single saw or the detuned pair for bass?</strong></label><textarea rows="2" id="notes-pair" placeholder="Take, listening device and what you heard"></textarea><button onclick="copyReview(this)">Copy feedback</button> <span role="status">Send your notes to the person who shared this lab. Nothing is saved here.</span></aside><p>30 December 2026 · Offline simulation · 48 kHz mono, 32-bit float WAV
+· 20 seconds</p>
+<h2 id="listening-guide">Listening guide</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Time</th>
+<th>Source</th>
+<th>Listen for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0–6 s</td>
+<td>A · Single 110 Hz saw</td>
+<td>Use the weight of the fundamental as your reference.</td>
+</tr>
+<tr class="even">
+<td>7–13 s</td>
+<td>B · Two identical saws</td>
+<td>Listen for any change after level matching.</td>
+</tr>
+<tr class="odd">
+<td>14–20 s</td>
+<td>C · Two saws at ±3.5 cents</td>
+<td>Follow the bottom end as the oscillators move in and out of
+phase.</td>
+</tr>
+</tbody>
+</table>
+<p>Each gap lasts one second. Compare A and C at a fixed monitoring
+level. In C, listen around 15.12 and 17.37 seconds. The fundamentals
+nearly cancel, but even harmonics reinforce. The tone gets thinner
+without disappearing.</p>
+<figure><img src="Detune-02.png" alt="A and B coincide throughout. The teal trace shows the changing level of C despite matching the overall RMS."><figcaption>A and B coincide throughout. The teal trace shows the changing level of C despite matching the overall RMS.</figcaption></figure><h2 id="measurements">Measurements</h2>
+<p>A and B null sample for sample after RMS matching. The identical pair
+adds 6.02 dB before matching. Each example measures −20 dBFS RMS over
+six seconds. The plot shows the RMS of successive 100 ms windows. The
+dips at the edges include the attack and release.</p>
+<p>The two frequencies are 110 × 2^(±3.5/1200) Hz, approximately 109.78
+and 110.22 Hz. Their difference is approximately 0.445 Hz, so a full
+beat takes about 2.25 seconds. Summing detuned saws puts two nearby
+lines around each harmonic. The linear sum itself produces no new
+intermodulation frequencies.</p>
+<h2 id="listening-log-and-design-implications">Listening log and design
+implications</h2>
+
+<p>Try modulating only oscillator B’s pitch, then apply the same cents
+modulation to both. Differential modulation changes their separation and
+the rate of beating. Shared modulation keeps their interval in cents
+fixed and produces vibrato. Neither routing was used in this
+recording.</p>
+<p><strong>Agreed</strong> · The starter bass uses one stable oscillator with multiple waveform outputs, including sine, square and saw. Other presets may detune additional oscillators.</p>
+<h2 id="reproduction">Reproduction</h2>
+
+<ol type="1">
+<li>Start both PolyBLEP saws at half a cycle. For each sample, advance
+phase by frequency divided by 48,000 and wrap at one cycle.</li>
+<li>Make A from one oscillator, B from two identical copies and C from
+the detuned pair at equal gain.</li>
+<li>Apply the same sine-squared 20 ms attack and 80 ms release. Leave
+drift, filters, LFOs and effects off.</li>
+<li>Scale each note to 0.1 RMS, insert the gaps and export as floating
+point.</li>
+</ol>
+</section><section id="pulse"><header>LAB 03 / 48 kHz</header><h1>Pulse width and PWM</h1><article><audio controls preload="metadata" src="Listen-03.wav"></audio><small>16-bit playback · <a download href="Oscillator-Lab-03.wav">Original 32-bit float WAV</a></small><button onclick="playTake(this,0,6)">A · Square</button><button onclick="playTake(this,7,13)">B · 25%</button><button onclick="playTake(this,14,20)">C · Subtle PWM</button><button onclick="playTake(this,21,27)">D · Wide PWM</button></article><aside><label for="notes-pulse"><strong>Which PWM depth works better for a pad, C or D?</strong></label><textarea rows="2" id="notes-pulse" placeholder="Take, listening device and what you heard"></textarea><button onclick="copyReview(this)">Copy feedback</button> <span role="status">Send your notes to the person who shared this lab. Nothing is saved here.</span></aside><p>30 December 2026 · 48 kHz mono · 32-bit float WAV · 27 seconds</p>
+<h2 id="listen-for-movement-at-a-fixed-pitch">Listen for movement at a
+fixed pitch</h2>
+<p>A single 110 Hz oscillator drives all four takes. Compare A with B
+for tone, then C with D for motion. During D, compare 21.5 and 22.5
+seconds. The widths are complementary, so their ideal harmonic
+magnitudes match even though the waveforms differ. Halfway between them
+the pulse passes through a square.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Time</th>
+<th>Take</th>
+<th>Listen for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0–6 s</td>
+<td>A · 50%</td>
+<td>A hollow reference with odd harmonics.</td>
+</tr>
+<tr class="even">
+<td>7–13 s</td>
+<td>B · 25%</td>
+<td>Listen for the 220 Hz component above the fundamental.</td>
+</tr>
+<tr class="odd">
+<td>14–20 s</td>
+<td>C · 40–60%</td>
+<td>How much movement can you hear near the square setting?</td>
+</tr>
+<tr class="even">
+<td>21–27 s</td>
+<td>D · 25–75%</td>
+<td>Follow the changing brightness and apparent bass weight.</td>
+</tr>
+</tbody>
+</table>
+<p>C and D use a 0.5 Hz sine LFO, starting at 50% and moving upwards.
+Each completes three cycles. The fundamental frequency stays fixed. The
+moving edge changes harmonic magnitudes and phases, creating sidebands.
+Listen for a brightness pattern that repeats twice per LFO cycle as the
+width crosses 50% twice.</p>
+<img src="Pulse-03.png" alt="Square and pulse harmonic spectra and two modulation depths"><h2 id="why-harmonics-disappear">Why harmonics disappear</h2>
+<p>For an ideal bipolar pulse with duty fraction D, harmonic n has peak
+amplitude 4 × |sin(π n D)| / (π n). Whenever n × D is an integer, that
+harmonic cancels. In A the first missing harmonic is 2. In B it is 4.
+The second harmonic in B measures about −3.0 dB relative to the
+fundamental.</p>
+<p>The plots use the unscaled, DC-corrected signals. Each spectrum uses
+one second beginning at 1 s, with a rectangular window and 110 complete
+cycles. The plot stops at −40 dB. The lower plots show the control
+signal.</p>
+<h2 id="dsp-sketch">DSP sketch</h2>
+<p>A raw ±1 pulse averages 2D − 1. At 25% that is −0.5. Subtracting this
+average gives levels +1.5 and −0.5. An equivalent construction subtracts
+two saws sharing a phase ramp. This also lets us reuse the edge
+correction from Lab 01.</p>
+<pre class="text"><code>width = centre + depth * sin(lfoPhase)
+step = frequency / sampleRate
+edgeStep = step - widthChangePerSample
+pulse = correctedSaw(wrap(phase - width), edgeStep)
+        - correctedSaw(phase, step)
+phase = wrap(phase + step)</code></pre>
+<p>The shifted saw wraps when the phase reaches the width. Its edge
+moves relative to the main phase, so the renderer uses the local slope
+of the sine LFO to approximate its step. PolyBLEP reduces aliasing at
+both transitions. This slow test keeps the edge moving forwards. Fast
+modulation, reversed edge motion and extremely narrow pulses need
+separate tests.</p>
+<h2 id="reproduction-and-measurements">Reproduction and
+measurements</h2>
+<p>The oscillator
+starts at 0.1 cycles. Each take has a 20 ms attack and 80 ms release
+with sine-squared fades and a single gain adjustment to −20 dBFS RMS
+over six seconds. The gaps are one second. No dynamic gain compensation,
+detuning, drift, filters or effects were applied.</p>
+<h2 id="patch-decision">Patch decision</h2>
+<p>The starter bass uses one stable oscillator. For the VCO, try one
+pulse output with a 50% square default and a signed modulation depth
+control. Leave modulation disconnected on the starter bass. This control
+design is proposed.</p>
+<p><strong>Listening log</strong> · For a
+sustained preset, does C give enough movement, or does D retain enough
+low end to justify the wider sweep?</p>
+</section><script>
+async function copyReview(btn){
+ const box=btn.parentElement.querySelector('textarea'), state=btn.nextElementSibling;
+ if(!box.value.trim()){state.textContent='Add a listening note first.';box.focus();return}
+ const section=btn.closest('section');
+ try{await navigator.clipboard.writeText(section.querySelector('h1').textContent+' — '+box.value.trim());state.textContent='Copied. Paste your feedback into a message.'}
+ catch{box.select();state.textContent='Use Copy to copy the selected text.'}
+}
+
+const players=[...document.querySelectorAll('audio')];
+let frame;
+function playTake(btn,start,end){
+ cancelAnimationFrame(frame);
+ players.forEach(x=>x.pause());
+ const a=btn.parentElement.querySelector('audio');
+ a.currentTime=start;a.play();
+ function check(){if(a.currentTime>=end){a.pause();return}if(!a.paused)frame=requestAnimationFrame(check)}
+ frame=requestAnimationFrame(check)
+}
+players.forEach(a=>{a.onplay=()=>players.forEach(b=>{if(b!==a)b.pause()});a.addEventListener('pointerdown',()=>cancelAnimationFrame(frame))})
+</script></html>
