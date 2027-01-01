@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>SynGen • Project planner</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#191b33;--cream:#fff7e7;--yellow:#ffbe42;--teal:#126863;--paper:#fffdf6}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+a{color:var(--teal);text-underline-offset:4px}
+main,nav{width:min(1100px,92%);margin:auto}
+header,footer{background:var(--ink);color:var(--cream)}
+nav,.bar,.row,.modes{display:flex;align-items:center;flex-wrap:wrap;gap:15px}
+nav{padding:17px 0;gap:24px}
+nav a{color:inherit;text-decoration:none;font-size:14px;font-weight:650}
+nav a:hover{text-decoration:underline}
+nav b{margin-right:auto;font:italic bold 30px Georgia;color:var(--yellow)}
+section{padding:44px 0;border-bottom:1px solid #c7bfae}
+small,.eyebrow{font:700 12px/1.5 ui-monospace,monospace;letter-spacing:1px;color:var(--teal);text-transform:uppercase}
+h1,h2,h3,p{margin:0}
+h1,h2{font:bold clamp(36px,5vw,64px)/1.05 Georgia;letter-spacing:-.045em;margin:8px 0 14px}
+h2{font-size:clamp(32px,4vw,48px)}
+h3{font-size:20px;line-height:1.25}
+p{max-width:76ch;margin:8px 0 14px}
+.bar{justify-content:space-between;margin:18px 0 12px}
+button,select,input,textarea{font:inherit;accent-color:var(--teal)}
+button,select{background:var(--paper);color:inherit;border:1px solid #aaa699;border-radius:9px;cursor:pointer;padding:8px 14px;font-weight:600}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true],button.primary{background:var(--ink);color:white}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+figure{margin:0;padding:0;border-radius:16px;overflow:hidden;background:var(--ink);border:3px solid var(--ink);color:var(--cream)}
+.panel{background:var(--paint,#f58fa8);color:var(--ink);display:flex;height:222px;align-items:center;justify-content:space-evenly;box-shadow:inset 0 4px #ffffff54,inset 0 -5px #1a142627}
+.part{display:grid;justify-items:center;gap:12px;font-weight:bold}
+.part span{padding:2px 9px;background:var(--cream);border-radius:5px;font-size:14px}
+.part output{font:600 14px monospace;background:var(--ink);color:var(--cream);padding:4px 8px;border-radius:6px}
+.dial{position:relative;width:112px;height:112px;isolation:isolate;filter:drop-shadow(0 var(--h) #292137) drop-shadow(var(--x) var(--y) var(--blur) #23162c70)}
+.dial:before,.dial:after{position:absolute;content:"";inset:0;clip-path:var(--rim);background:var(--ink);z-index:-1}
+.dial:after{inset:3px;background:var(--finish,#20989e)}
+.dial i{position:absolute;inset:17%;background:var(--cap,#242138);border-radius:50%;box-shadow:var(--edge,none)}
+.dial i:after{content:"";position:absolute;width:9px;height:41px;top:-18%;left:calc(50% - 7px);border:3px solid var(--ink);border-radius:12px;background:var(--cream);transform-origin:50% 110%;transform:rotate(var(--angle,-22deg))}
+.track{width:12px;height:112px;background:var(--ink);border-radius:10px;position:relative}
+.track i{position:absolute;left:-22px;top:35px;width:56px;height:31px;border-radius:8px;background:var(--grip,#f24e37);border:3px solid var(--ink);box-shadow:var(--edge,none);filter:drop-shadow(0 var(--h) #30213e) drop-shadow(var(--x) var(--y) var(--blur) #23162c70)}
+.track i:after{content:"";position:absolute;inset:11px 0 auto;height:3px;background:white}
+figure{--h:0px;--x:0px;--y:0px;--blur:0px}
+.mid{--finish:linear-gradient(145deg,#87e5d8,#20989e 48%,#155064);--cap:linear-gradient(145deg,#49445c,#17142a);--grip:linear-gradient(#ff9672,#f24e37 50%,#b22a31);--edge:inset 1px 2px 3px #ffffff59,0 2px 1px #15132c88;--h:3px;--x:2px;--y:3px;--blur:2px}
+.high{--finish:linear-gradient(145deg,#e1ffeb,#47c7bd 27%,#138b93 58%,#0b3049 85%);--cap:radial-gradient(circle at 32% 23%,#5a536b,#221d36 60%,#100c21);--grip:linear-gradient(#ffe0bf,#ff7b54 23%,#f24e37 48%,#76182a);--edge:inset 2px 3px 3px #ffffff85,inset -3px -5px 4px #180f2877,0 3px 1px #15132ca8;--h:7px;--x:4px;--y:5px;--blur:3px}
+figcaption{padding:12px 16px;font-weight:bold;font-size:18px}
+figcaption b{color:var(--yellow);margin-right:10px}
+#examples.mono{filter:grayscale(1)}
+.reply,article,details{background:var(--paper);border:1px solid #d7cebc;border-radius:14px;padding:20px}
+.reply{margin-top:16px}
+.reply p{margin:7px 0}
+#comment{width:100%;margin:10px 0;padding:10px;border-radius:8px;border:1px solid #aba898;resize:vertical}
+.modes{gap:7px}
+.row{padding:13px 0;border-bottom:1px solid #d7cebc}
+.row:last-child{border:0}
+.row b{flex:1;min-width:140px}
+.row span{color:var(--teal);font-weight:bold;font-size:14px}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:bold}
+article p:last-child{margin-bottom:0}
+#plan .grid,#style .grid{margin-top:20px}
+#labs a{display:block;padding:12px;border-bottom:1px solid #d7cebc;font-weight:650;text-decoration:none}
+#labs a:hover{background:#ffedc1}
+#labs .grid{grid-template-columns:1fr 1fr;gap:0 24px}
+footer{padding:24px 4%;font-size:14px}
+@media(max-width:810px){nav{gap:12px}nav b{width:100%}.grid{grid-template-columns:1fr}#examples{gap:6px}figure{display:flex;align-items:center;border-radius:10px}.panel{width:67%;height:145px}.part{gap:3px}.part span,.part output{font-size:12px}.dial{width:78px;height:78px}.dial i:after{height:27px;width:6px;left:calc(50% - 6px)}.track{height:78px}.track i{top:21px}figcaption{font-size:14px;padding:8px}figcaption b{display:block}.bar{gap:8px}section{padding:24px 0}.reply{padding:14px}#labs .grid{grid-template-columns:1fr}}
+</style></head>
+<body><header><nav><b>✦ SynGen</b><a href="#review">Review</a><a href="#plan">Planner</a><a href="#style">Style guide</a><a href="#labs">Audio labs</a><a href="../">Listening notebook ↗</a></nav></header>
+<main>
+<section id="review">
+<small>Phase 02　 /　 V01A　 •　 Current review</small>
+<h1>How much depth feels right?</h1>
+<p>Pick the knob and fader you’d most like to use. The settings and sizes stay the same. Only the highlights, edges and shadows change.</p>
+<div class="bar"><label>Panel <select id="paint"><option value="#f58fa8">Pink</option><option value="#8fd6be">Mint</option><option value="#f7b42c">Mustard</option><option value="#232b63">Navy</option><option value="#1e959b">Teal</option><option value="#f0503c">Coral</option><option value="#6a45a0">Purple</option><option value="#f97f2c">Orange</option></select></label>
+<label><input type="checkbox" id="mono"> Greyscale</label>
+<label>Cutoff <input type="range" min="-135" max="135" value="-22" id="angle"></label></div>
+<div id="examples" class="grid"></div>
+<div class="reply"><div class="row"><b>Which finish would you keep?</b><div class="modes" id="pick"><button aria-pressed="false">A · Flat</button><button aria-pressed="false">B · Raised</button><button aria-pressed="false">C · Sculpted</button></div></div>
+<p>Can you see the pointer and the fader line at a glance? Mention anything that gets in the way.</p>
+<textarea rows="2" id="comment" aria-label="Review notes" placeholder="Optional note"></textarea>
+<div class="modes"><button class="primary" id="copy">Copy reply</button><span id="status" role="status">Paste your reply into chat. This page sends nothing.</span></div>
+<textarea hidden readonly id="manual" aria-label="Select to copy"></textarea></div>
+<p>Visual study only. The slider changes the example readout without affecting audio. <a href="../?lab=08#voicebass">Hear the bass comparison ↗</a></p>
+</section>
+<section id="plan"><small>Project planner　 /　 01 of 07 phases complete</small><h2>From sound to instrument</h2>
+<div id="stages"></div>
+<h3>Visual research</h3><p>Each study answers one question. Open a step for its review criteria.</p><div id="studies"></div>
+</section>
+<section id="style"><small>Working style guide　 /　 Draft</small><h2>A shared set of controls</h2>
+<p>Keep controls familiar when the panel changes. These rules are under review.</p>
+<div class="grid">
+<article><h3>Panel</h3><p>One main action or related bank per module. Align titles, leave space for the full control travel and group sockets below. Each panel should work beside a duplicate or an empty bay.</p></article>
+<article><h3>Controls</h3><p>Use a scalloped grip, an outlined pointer and one lighting direction from the upper left. Faders share a centre line. Switches show selection through shape and contrast.</p></article>
+<article><h3>Readouts</h3><p>Use plain labels and fixed-width digits with units. Keep texture away from text. Check the longest label and smallest pointer at both normal and reduced scale.</p></article>
+<article><h3>Feedback</h3><p>Separate the moving trace from the display frame. Meters should show silence when the signal stops. Reserve bright indicators for activity or selection.</p></article>
+<article><h3>Patching</h3><p>Keep outputs on dark plates. Test round sockets for audio, pitch and gate with distinct symbols, plus rounded squares for modulation. Trace the result in greyscale.</p></article>
+<article><h3>Artwork</h3><p>Keep artwork, controls, labels, displays and cables independent. Hide the illustration and check that the instrument still makes sense.</p></article>
+</div></section>
+<section id="labs"><small>Phase 01　 /　 Complete</small><h2>Listening labs</h2><div class="grid" id="links"></div></section>
+</main><footer>SynGen　 /　 Instrument research　 •　 Visual studies are provisional.</footer>
+<script>
+const el=id=>document.getElementById(id)
+const outline=Array.from({length:256},(_,i)=>{let a=i*Math.PI/128,r=48+1.9*Math.cos(16*a);return (50+r*Math.cos(a))+'% '+(50+r*Math.sin(a))+'%'})
+el('examples').style.setProperty('--rim','polygon('+outline.join(',')+')')
+const finishes=['Flat','Raised','Sculpted']
+el('examples').innerHTML=finishes.map((name,i)=>`<figure class="${['flat','mid','high'][i]}"><div class="panel"><div class="part"><div class="dial"><i></i></div><span>Cutoff</span><output>440 Hz</output></div><div class="part"><div class="track"><i></i></div><span>Sub</span><output>−6 dB</output></div></div><figcaption><b>${'ABC'[i]}</b>${name}</figcaption></figure>`).join('')
+function render(){
+ const box=el('examples')
+ box.style.setProperty('--paint',el('paint').value)
+ box.style.setProperty('--angle',el('angle').value+'deg')
+ for(const v of box.querySelectorAll(".part:first-child output"))v.textContent=Math.round(440*Math.pow(2,(Number(el("angle").value)+22)/30))+" Hz"
+ box.classList.toggle('mono',el('mono').checked)
+}
+for(const id of ['paint','angle','mono']) el(id).oninput=render
+render()
+let choice=''
+const picks=[...el('pick').children]
+for(const b of picks)b.onclick=()=>{choice=b.textContent;for(const p of picks)p.setAttribute('aria-pressed',String(p===b));el('status').textContent='Selected '+choice+'. Copy and paste into chat.';el('manual').hidden=true}
+el('copy').onclick=async()=>{
+ const note=el('comment').value.trim()
+ if(!choice&&!note){el('status').textContent='Choose a finish or add a note first.';return}
+ const reply=['SynGen V01A',choice,note].filter(Boolean).join(' — ')
+ try{await navigator.clipboard.writeText(reply);el('status').textContent='Copied. Paste into chat.'}
+ catch{el('manual').hidden=false;el('manual').value=reply;el('manual').select();el('status').textContent='Copy this text and paste into chat.'}
+}
+const phases=['Audio research','Visual research','Technical design','Pre-production','Development','Testing','Release preparation']
+el('stages').innerHTML=phases.map((name,i)=>`<div class="row"><small>0${i+1}</small><b>${name}</b><span>${i===0?'<a href="#labs">8 labs complete</a>':i===1?'<a href="#review">V01A in review ↑</a>':'Planned'}</span></div>`).join('')+'<br>'
+const studies=[
+['01A','Style guide','Compare control depth and check pointer clarity. Record the preferred finish and any readability problems separately.'],
+['01B','Visual identity','Compare three treatments with the same modules, positions and bass patch. Locate Cutoff and Sub and trace the VCA control signal.'],
+['02','Rack layout','Reorder, duplicate and remove modules. Check the empty rack and reduced window sizes.'],
+['03','Controls','Check fine adjustment, reset, value labels, keyboard focus and envelope controls.'],
+['04','Patching','Trace a lead, reroute it, undo a change and identify incompatible connections.'],
+['05','Visual feedback','Use the scope and meters to diagnose a silent patch. Repeat without colour.'],
+['06','Presets','Find, save, modify and restore a patch. Recover after clearing the rack.'],
+['07','Interactive prototype','Assemble a working bass patch and rebuild it from an empty rack.'],
+['08','Design review','Record task times, errors and assistance. Resolve accessibility and layout issues before sign-off.']]
+el('studies').innerHTML=studies.map(([id,name,task],i)=>`<details><summary>V${id}　${name} · ${i===0?'In review':i===1?'Next':'Planned'}</summary><p>${task}</p></details>`).join('')
+el('links').innerHTML=['Saw and charge','Stacking and detuning','Pulse width and PWM','Sub and noise','Envelope shapes','Filter and resonance','Mixer drive','Complete voice'].map((name,i)=>`<a href="../#${['saw','pair','pulse','sub','curves','sweeps','drive','voicebass'][i]}">0${i+1}　${name} ↗</a>`).join('')
+</script></body></html>
