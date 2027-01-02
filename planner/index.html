@@ -66,9 +66,9 @@ article p:last-child{margin-bottom:0}
 footer{padding:24px 4%;font-size:14px}
 @media(max-width:810px){nav{gap:12px}nav b{width:100%}.grid{grid-template-columns:1fr}#examples{gap:6px}figure{display:flex;align-items:center;border-radius:10px}.panel{width:67%;height:145px}.part{gap:3px}.part span,.part output{font-size:12px}.dial{width:78px;height:78px}.dial i:after{height:27px;width:6px;left:calc(50% - 6px)}.track{height:78px}.track i{top:21px}figcaption{font-size:14px;padding:8px}figcaption b{display:block}.bar{gap:8px}section{padding:24px 0}.reply{padding:14px}#labs .grid{grid-template-columns:1fr}}
 </style></head>
-<body><header><nav><b>✦ SynGen</b><a href="#review">Review</a><a href="#plan">Planner</a><a href="#style">Style guide</a><a href="#labs">Audio labs</a><a href="../">Listening notebook ↗</a></nav></header>
+<body><header><nav><b>✦ SynGen</b><a href="studio/">Design Studio</a><a href="#review">Control study</a><a href="#plan">Planner</a><a href="#style">Style guide</a><a href="#labs">Audio labs</a><a href="../">Listening notebook ↗</a></nav></header>
 <main>
-<section id="review">
+<section style="padding:20px 0"><small>V01B　 /　 Current review</small><h2>Visual identity</h2><a href="studio/"><b>Compare the three racks · Full style guide · Moodboard →</b></a><p>Choose your local project folder in the viewer. Private images stay on your device.</p></section><section id="review">
 <small>Phase 02　 /　 V01A　 •　 Control study reviewed</small>
 <h1>How much depth feels right?</h1>
 <p>Pick the knob and fader you’d most like to use. The settings and sizes stay the same. Only the highlights, edges and shadows change.</p>
@@ -87,7 +87,7 @@ footer{padding:24px 4%;font-size:14px}
 <div id="stages"></div>
 <h3>Visual research</h3><p>Each study answers one question. Open a step for its review criteria.</p><div id="studies"></div>
 </section>
-<section id="style"><small>Working style guide　 /　 Draft</small><h2>A shared set of controls</h2>
+<section id="style"><small>Working style guide　 /　 Draft</small><h2>A shared set of controls</h2><a href="studio/">Open full guide and moodboard with local files →</a>
 <p>Keep controls familiar when the panel changes. These rules are under review.</p>
 <div class="grid">
 <article><h3>Panel</h3><p>One main action or related bank per module. Align titles, leave space for the full control travel and group sockets below. Each panel should work beside a duplicate or an empty bay.</p></article>
@@ -125,7 +125,7 @@ el('copy').onclick=async()=>{
  catch{el('manual').hidden=false;el('manual').value=reply;el('manual').select();el('status').textContent='Copy this text and paste into chat.'}
 }
 const phases=['Audio research','Visual research','Technical design','Pre-production','Development','Testing','Release preparation']
-el('stages').innerHTML=phases.map((name,i)=>`<div class="row"><small>0${i+1}</small><b>${name}</b><span>${i===0?'<a href="#labs">8 labs complete</a>':i===1?'<a href="#identity">V01B next ↓</a>':'Planned'}</span></div>`).join('')+'<br>'
+el('stages').innerHTML=phases.map((name,i)=>`<div class="row"><small>0${i+1}</small><b>${name}</b><span>${i===0?'<a href="#labs">8 labs complete</a>':i===1?'<a href="#identity">V01B in review ↓</a>':'Planned'}</span></div>`).join('')+'<br>'
 const studies=[
 ['01A','Style guide','Compare control depth and check pointer clarity. Record the preferred finish and any readability problems separately.'],
 ['01B','Visual identity','Compare three visual treatments with one consistent control finish. Use the same modules, positions and bass patch. Locate Cutoff and Sub and trace the VCA control signal.'],
@@ -136,6 +136,6 @@ const studies=[
 ['06','Presets','Find, save, modify and restore a patch. Recover after clearing the rack.'],
 ['07','Interactive prototype','Assemble a working bass patch and rebuild it from an empty rack.'],
 ['08','Design review','Record task times, errors and assistance. Resolve accessibility and layout issues before sign-off.']]
-el('studies').innerHTML=studies.map(([id,name,task],i)=>`<details ${i===1?'id="identity" open':''}><summary>V${id}　${name} · ${i===0?'Depth reviewed':i===1?'Next':'Planned'}</summary><p>${task}</p></details>`).join('')
+el('studies').innerHTML=studies.map(([id,name,task],i)=>`<details ${i===1?'id="identity" open':''}><summary>V${id}　${name} · ${i===0?'Depth reviewed':i===1?'In review':'Planned'}</summary><p>${task}</p></details>`).join('')
 el('links').innerHTML=['Saw and charge','Stacking and detuning','Pulse width and PWM','Sub and noise','Envelope shapes','Filter and resonance','Mixer drive','Complete voice'].map((name,i)=>`<a href="../#${['saw','pair','pulse','sub','curves','sweeps','drive','voicebass'][i]}">0${i+1}　${name} ↗</a>`).join('')
 </script></body></html>
