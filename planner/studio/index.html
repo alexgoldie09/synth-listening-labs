@@ -14,11 +14,11 @@ button[aria-pressed=true],.load{background:#ffbe42;border-color:#191b33}button:h
 <main>
 <div id="first"><small>V01B　 /　 LOCAL FILES</small><h1>Open your design studio</h1>
 <p>Choose the <b>SynGen plugin</b> folder containing <b>Design Studio</b> and <b>VisualRefs</b>. If the browser says “Upload”, it is asking for permission to read local files. This viewer sends no files or responses to a server. Close the tab to clear the view.</p>
-<p>The viewer uses the module guide, reference images and four numbered SVG studies. It skips the roadmap, personal notes and unrelated files.</p></div>
+<p>The viewer uses the module guide, reference images and numbered SVG studies. It skips the roadmap, personal notes and unrelated files.</p></div>
 <p id="status" role="status"></p>
 <div id="workspace" hidden>
 <div class="bar" id="tabs"><button>Compare</button><button>Style guide</button><button>Moodboard</button></div>
-<section id="review"><h1>Compare the illustrations</h1><p>Use keys 1–4 to switch at the same size. Compare 1 and 4 for print and colour, then look for individual characters in 2 and 3. Can you still find Cutoff, read Sub and trace the VCA control lead?</p>
+<section id="review"><h1>Compare the illustrations</h1><p>Switch between 1 and 5. Do the new backgrounds help you recognise each module? Check the small labels in greyscale and at 1200 px. Use the number keys to see the other studies.</p>
 <div class="bar"><div class="bar" id="casts"></div><label>Width <select id="size"><option value="100%">Fit</option><option>1800px</option><option>1600px</option><option>1200px</option></select></label><label><input type="checkbox" id="mono"> Greyscale</label><button id="full">Full screen</button></div>
 <div id="screen"><img id="rack" alt="Selected rack study"></div></section>
 <section id="doc"></section><section id="wall"><h1>Reference moodboard</h1><div id="board"></div></section>
@@ -32,7 +32,7 @@ function mark(parent,i){Array.from(parent.children).forEach((b,n)=>b.setAttribut
 function tab(i){mark($('tabs'),i);['review','doc','wall'].forEach((name,n)=>$(name).hidden=n!==i)}
 Array.from($('tabs').children).forEach((b,i)=>b.onclick=()=>tab(i))
 function show(i){if(!studies[i])return;selected=i;mark($('casts'),i);$('rack').src=studies[i].src;$('rack').alt=studies[i].name}
-document.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&['1','2','3','4'].includes(e.key))show(Number(e.key)-1)}
+document.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&/^[1-9]$/.test(e.key))show(studies.findIndex(s=>s.number===Number(e.key)))}
 $('mono').oninput=()=>$('rack').style.filter=$('mono').checked?'grayscale(1)':''
 $('size').onchange=()=>$('rack').style.width=$('size').value
 $('rack').style.width='100%'
@@ -63,14 +63,14 @@ $('files').onchange=async e=>{
  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];files=input;studies=[]
  for(const id of ['doc','board','casts'])$(id).replaceChildren()
  for(const key of Array.from(files.keys()).sort()){
-  if(!/^Design Studio\/V01B\/0[1234]-[\w-]+\.svg$/i.test(key))continue
+  if(!/^Design Studio\/V01B\/0[1-9]-[\w-]+\.svg$/i.test(key))continue
   const f=files.get(key),name=f.name.slice(0,-4).replace('-',' · '),i=studies.length
-  studies.push({name,src:url(f)});put($('casts'),'button',name).onclick=()=>show(i)
+  studies.push({name,number:Number(f.name.slice(0,2)),src:url(f)});put($('casts'),'button',name).onclick=()=>show(i)
  }
  const n=guide(await source.text())
  $('status').textContent=studies.length+' studies　 /　 '+n+' references　 /　 Local session'
  $('first').hidden=true;$('workspace').hidden=false
  $('tabs').firstElementChild.disabled=!studies.length
- show(0);tab(studies.length?0:1)
+ show(Math.max(0,studies.findIndex(s=>s.number===5)));tab(studies.length?0:1)
 }
 </script></body></html>
