@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SynGen • Private design viewer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff7e7;color:#191b33;font:16px/1.5 system-ui}
+nav{background:#191b33;color:white;padding:14px 4%;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+nav b{font:bold italic 26px Georgia;color:#ffbe42}a{color:inherit}main{margin:auto;padding:24px 3%;max-width:1900px}h1,h2,h3{font-family:Georgia;line-height:1.13}h1{font-size:clamp(30px,4vw,54px);margin:14px 0}h2{font-size:32px}h3{font-size:24px}p{max-width:80ch;margin:10px 0}button,.load,select{padding:9px 15px;border-radius:9px;border:1px solid #b2a890;background:#fffdf7;color:#191b33;cursor:pointer;font:bold 15px system-ui}
+button[aria-pressed=true],.load{background:#ffbe42;border-color:#191b33}button:hover{border-color:#191b33}.bar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0}
+#screen{max-width:100%;overflow:auto;border-radius:12px;background:#1d2350}#screen img{display:block}#doc{max-width:960px;margin:auto}#board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:18px}article{border-radius:14px;background:white;padding:18px}article img{width:100%;height:340px;object-fit:contain;background:#1a1426;border-radius:8px}#board h3{grid-column:1/-1;margin-bottom:0}#status{font-weight:650;color:#17625d}small{font:bold 13px monospace;letter-spacing:1px}#first{padding:4vw 0}#first p{margin-bottom:20px}#files{position:absolute;left:-10000px}.load:focus-within{outline:3px solid teal}#screen:fullscreen{display:grid;align-items:center}#screen:fullscreen img{width:100%!important}#screen:fullscreen{background:#141729}#review p{max-width:105ch} [hidden]{display:none!important}
+</style></head>
+<body><nav><b>✦ SynGen</b><a href="../#plan">Planner</a><span>Private design viewer</span><label class="load">Choose project folder<input id="files" type="file" webkitdirectory multiple></label></nav>
+<main>
+<div id="first"><small>V01B　 /　 LOCAL FILES</small><h1>Open your design studio</h1>
+<p>Choose the <b>SynGen plugin</b> folder containing <b>Design Studio</b> and <b>VisualRefs</b>. If the browser says “Upload”, it is asking for permission to read local files. This viewer sends no files or responses to a server. Close the tab to clear the view.</p>
+<p>The viewer uses the module guide, reference images and three numbered SVG studies. It skips the roadmap, personal notes and unrelated files.</p></div>
+<p id="status" role="status"></p>
+<div id="workspace" hidden>
+<div class="bar" id="tabs"><button>Compare</button><button>Style guide</button><button>Moodboard</button></div>
+<section id="review"><h1>Which cast would you play?</h1><p>Compare the three racks at the same size. Use keys 1–3 to switch. First choose a favourite, then find Cutoff, read Sub and trace what opens the VCA. Tell us in chat which task was hardest.</p>
+<div class="bar"><div class="bar" id="casts"></div><label>Width <select id="size"><option value="100%">Fit</option><option>1800px</option><option>1600px</option><option>1200px</option></select></label><label><input type="checkbox" id="mono"> Greyscale</label><button id="full">Full screen</button></div>
+<div id="screen"><img id="rack" alt="Selected rack study"></div></section>
+<section id="doc"></section><section id="wall"><h1>Reference moodboard</h1><div id="board"></div></section>
+</div></main>
+<script>
+const $=s=>document.getElementById(s)
+let urls=[],studies=[],files=new Map(),selected=0
+function put(parent,tag,text){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+function url(file){const u=URL.createObjectURL(file);urls.push(u);return u}
+function mark(parent,i){Array.from(parent.children).forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)))}
+function tab(i){mark($('tabs'),i);['review','doc','wall'].forEach((name,n)=>$(name).hidden=n!==i)}
+Array.from($('tabs').children).forEach((b,i)=>b.onclick=()=>tab(i))
+function show(i){if(!studies[i])return;selected=i;mark($('casts'),i);$('rack').src=studies[i].src;$('rack').alt=studies[i].name}
+document.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&['1','2','3'].includes(e.key))show(Number(e.key)-1)}
+$('mono').oninput=()=>$('rack').style.filter=$('mono').checked?'grayscale(1)':''
+$('size').onchange=()=>$('rack').style.width=$('size').value
+$('rack').style.width='100%'
+$('full').onclick=async()=>{if($('screen').requestFullscreen)await $('screen').requestFullscreen().catch(()=>{});else $('size').focus()}
+function guide(text){
+ let box=$('doc'),wall=false,count=0
+ for(const raw of text.split('\n')){
+  const line=raw.trim();if(!line)continue
+  if(line==='## Moodboard'){wall=true;continue}
+  if(wall&&line.startsWith('### ')){put($('board'),'h3',line.slice(4));continue}
+  if(wall&&line.startsWith('#### '))box=put($('board'),'article','')
+  if(line.startsWith('![')){
+   const name=decodeURIComponent(line.split('/').pop().slice(0,-1))
+   const f=files.get('VisualRefs/'+name)
+   if(f&&/\.(png|jpe?g|webp)$/i.test(name)){const img=put(box,'img','');img.src=url(f);img.loading='lazy';img.alt=name;count++}
+   continue
+  }
+  const tag=line.startsWith('#')?(line.startsWith('## ')?'h2':'h3'):'p'
+  put(box,tag,line.replace(/^#+ /,'').replaceAll('**','').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1'))
+ }
+ return count
+}
+$('files').onchange=async e=>{
+ const all=Array.from(e.target.files);if(!all.length)return
+ const input=new Map(all.map(f=>[f.webkitRelativePath.split('/').slice(1).join('/'),f]))
+ const source=input.get('Design Studio/Module-guide.md')
+ if(!source){$('status').textContent='Choose the parent SynGen plugin folder so both Design Studio and VisualRefs are present.';return}
+ urls.forEach(u=>URL.revokeObjectURL(u));urls=[];files=input;studies=[]
+ for(const id of ['doc','board','casts'])$(id).replaceChildren()
+ for(const key of Array.from(files.keys()).sort()){
+  if(!/^Design Studio\/V01B\/0[123]-[\w-]+\.svg$/i.test(key))continue
+  const f=files.get(key),name=f.name.slice(0,-4).replace('-',' · '),i=studies.length
+  studies.push({name,src:url(f)});put($('casts'),'button',name).onclick=()=>show(i)
+ }
+ const n=guide(await source.text())
+ $('status').textContent=studies.length+' studies　 /　 '+n+' references　 /　 Local session'
+ $('first').hidden=true;$('workspace').hidden=false
+ $('tabs').firstElementChild.disabled=!studies.length
+ show(0);tab(studies.length?0:1)
+}
+</script></body></html>
