@@ -8,7 +8,7 @@
 nav{background:#191b33;color:white;padding:14px 4%;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 nav b{font:bold italic 26px Georgia;color:#ffbe42}a{color:inherit}main{margin:auto;padding:24px 3%;max-width:1900px}h1,h2,h3{font-family:Georgia;line-height:1.13}h1{font-size:clamp(30px,4vw,54px);margin:14px 0}h2{font-size:32px}h3{font-size:24px}p{max-width:80ch;margin:10px 0}button,.load,select{padding:9px 15px;border-radius:9px;border:1px solid #b2a890;background:#fffdf7;color:#191b33;cursor:pointer;font:bold 15px system-ui}
 button[aria-pressed=true],.load{background:#ffbe42;border-color:#191b33}button:hover{border-color:#191b33}.bar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0}
-#screen{max-width:100%;overflow:auto;border-radius:12px;background:#1d2350}#screen img{display:block}#doc{max-width:960px;margin:auto}#board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:18px}article{border-radius:14px;background:white;padding:18px}article img{width:100%;height:340px;object-fit:contain;background:#1a1426;border-radius:8px}#board h3{grid-column:1/-1;margin-bottom:0}#status{font-weight:650;color:#17625d}small{font:bold 13px monospace;letter-spacing:1px}#first{padding:4vw 0}#first p{margin-bottom:20px}#files{position:absolute;left:-10000px}.load:focus-within{outline:3px solid teal}#screen:fullscreen{display:grid;align-items:center}#screen:fullscreen img{width:100%!important}#screen:fullscreen{background:#141729}#review p{max-width:105ch} [hidden]{display:none!important}
+#screen{max-width:100%;overflow:auto;border-radius:12px;background:#1d2350}#screen img{display:block;max-width:none}#doc{max-width:960px;margin:auto}#board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:18px}article{border-radius:14px;background:white;padding:18px}article img{width:100%;height:340px;object-fit:contain;background:#1a1426;border-radius:8px}#board h3{grid-column:1/-1;margin-bottom:0}#status{font-weight:650;color:#17625d}small{font:bold 13px monospace;letter-spacing:1px}#first{padding:4vw 0}#first p{margin-bottom:20px}#files{position:absolute;left:-10000px}.load:focus-within{outline:3px solid teal}#screen:fullscreen{display:grid;align-items:center;width:100%!important}#screen:fullscreen img{width:100%!important}#screen:fullscreen{background:#141729}#review p{max-width:105ch} [hidden]{display:none!important}
 #screen.trio{width:min(100%,930px);margin:auto}#screen.trio img{max-width:930px}
 #screen.trio:fullscreen img{max-width:100%;max-height:100vh;object-fit:contain}
 #tiles{display:grid;grid-template-columns:repeat(3,1fr);max-width:670px;background:#1d2350;border-radius:10px;overflow:hidden}
@@ -19,16 +19,16 @@ button[aria-pressed=true],.load{background:#ffbe42;border-color:#191b33}button:h
 </style></head>
 <body><nav><b>✦ SynGen</b><a href="../#plan">Planner</a><span>Private design viewer</span><label class="load">Choose project folder<input id="files" type="file" webkitdirectory multiple></label></nav>
 <main>
-<div id="first"><small>V01B　 /　 LOCAL FILES</small><h1>Open your design studio</h1>
+<div id="first"><small>V02　 /　 LOCAL FILES</small><h1>Open your design studio</h1>
 <p>Choose the <b>SynGen plugin</b> folder containing <b>Design Studio</b> and <b>VisualRefs</b>. If the browser says “Upload”, it is asking for permission to read local files. This viewer sends no files or responses to a server. Close the tab to clear the view.</p>
 <p>The viewer uses the module guide, reference images and numbered SVG studies. It skips the roadmap, personal notes and unrelated files.</p></div>
 <p id="status" role="status"></p>
 <div id="workspace" hidden>
 <div class="bar" id="tabs"><button>Compare</button><button>Style guide</button><button>Moodboard</button></div>
-<section id="review"><h1>Compare the illustrations</h1><p>Switch between 8 and 9 to compare two ways to identify related modules. Try the recognition test after looking at each trio. Keys 5–7 return to the full racks.</p>
-<div class="bar"><div class="bar" id="casts"></div><label>Width <select id="size"><option value="100%">Fit</option><option>1800px</option><option>1600px</option><option>1200px</option></select></label><label><input type="checkbox" id="mono"> Greyscale</label><button id="full">Full screen</button></div>
+<section id="review"><h1>Compare rack layouts</h1><p>Use 10 and 11 to trace the same patch. Try 12 → 13 → 10 to compare clearing, adding and restoring. Use 14 to check duplicate labels. These are static studies. Switch views with the buttons above the rack.</p>
+<div class="bar"><div class="bar" id="casts"></div><label>Window <select id="window"><option value="100%">Available</option><option>1600px</option><option>1200px</option><option>960px</option></select></label><label>Rack <select id="size"><option value="100%">Fit</option><option value="0.8">80% · scroll</option><option value="1">100% · scroll</option></select></label><label><input type="checkbox" id="mono"> Greyscale</label><button id="full">Full screen</button></div>
 <div id="test" hidden><button id="start">Shuffle and hide names</button><button id="reset" hidden>Show names</button><p id="result" role="status"></p><div id="tiles" hidden></div></div>
-<div id="screen"><img id="rack" alt="Selected rack study"></div></section>
+<div id="screen" tabindex="0" aria-label="Rack preview"><img id="rack" alt="Selected rack study"></div></section>
 <section id="doc"></section><section id="wall"><h1>Reference moodboard</h1><div id="board"></div></section>
 </div></main>
 <script>
@@ -59,14 +59,21 @@ $('start').onclick=()=>{
   }
  }
 }
+function resizeRack(){
+ const r=$('rack'),s=$('screen'),k=$('size').value
+ const trio=s.classList.contains('trio')
+ s.style.width=trio?'':$('window').value
+ r.style.width=trio||k==='100%'?'100%':r.naturalWidth*Number(k)+'px'
+}
+$('window').onchange=$('rack').onload=resizeRack
 function show(i){if(!studies[i])return;selected=i;resetTest()
  const trio=[8,9].includes(studies[i].number)
  $('test').hidden=!trio;$('screen').classList.toggle('trio',trio)
- $('size').parentElement.hidden=trio;$('rack').style.width=trio?'100%':$('size').value
+ $('size').parentElement.hidden=trio;$('window').parentElement.hidden=trio;$('screen').scrollLeft=0
  mark($('casts'),i);$('rack').src=studies[i].src;$('rack').alt=studies[i].name}
 document.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&/^[1-9]$/.test(e.key))show(studies.findIndex(s=>s.number===Number(e.key)))}
 $('mono').oninput=()=>$('tiles').style.filter=$('rack').style.filter=$('mono').checked?'grayscale(1)':''
-$('size').onchange=()=>$('rack').style.width=$('size').value
+$('size').onchange=resizeRack
 $('rack').style.width='100%'
 $('full').onclick=async()=>{if($('screen').requestFullscreen)await $('screen').requestFullscreen().catch(()=>{});else $('size').focus()}
 function guide(text){
@@ -94,8 +101,8 @@ $('files').onchange=async e=>{
  if(!source){$('status').textContent='Choose the parent SynGen plugin folder so both Design Studio and VisualRefs are present.';return}
  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];files=input;studies=[]
  for(const id of ['doc','board','casts'])$(id).replaceChildren()
- for(const key of Array.from(files.keys()).sort()){
-  if(!/^Design Studio\/V01B\/0[1-9]-[\w-]+\.svg$/i.test(key))continue
+ for(const key of Array.from(files.keys()).sort((a,b)=>Number(b.includes("/V02/"))-Number(a.includes("/V02/"))||a.localeCompare(b))){
+  if(!/^Design Studio\/(?:V01B\/0[1-9]|V02\/1[0-4])-[\w-]+\.svg$/i.test(key))continue
   const f=files.get(key),name=f.name.slice(0,-4).replace('-',' · '),i=studies.length
   studies.push({name,number:Number(f.name.slice(0,2)),src:url(f)});put($('casts'),'button',name).onclick=()=>show(i)
  }
@@ -103,6 +110,6 @@ $('files').onchange=async e=>{
  $('status').textContent=studies.length+' studies　 /　 '+n+' references　 /　 Local session'
  $('first').hidden=true;$('workspace').hidden=false
  $('tabs').firstElementChild.disabled=!studies.length
- show(Math.max(0,studies.findIndex(s=>s.number===8)));tab(studies.length?0:1)
+ show(Math.max(0,studies.findIndex(s=>s.number===10)));tab(studies.length?0:1)
 }
 </script></body></html>
